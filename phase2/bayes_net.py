@@ -290,9 +290,9 @@ def bn_fit(D, cards, target, structure="learned", log=None, **kw):
         penalty = None
         if structure == "learned":
             penalty = kw.get("penalty", 1.0)
-            if penalty == "cv":
-                penalty = choose_penalty(Dtr, cards, target)
             opts = {k: v for k, v in kw.items() if k != "penalty"}
+            if penalty == "cv":
+                penalty = choose_penalty(Dtr, cards, target, **opts)
             parents, _ = learn_structure(Dtr, cards, penalty=penalty, **opts)
         elif structure == "naive":
             parents = naive_bayes_parents(D.shape[1], target)

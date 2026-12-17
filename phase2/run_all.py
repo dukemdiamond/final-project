@@ -26,7 +26,7 @@ S1_VARIANTS = ["all 56", "top-k", "shadow q90", "shadow max"]
 
 
 def tex_table(df, models, metrics=("f1", "auc", "brier", "acc"), base=None):
-    """LaTeX rows: model & mean (sd) per metric [& folds beating base on AUC]."""
+    """LaTeX rows: model & mean (sd) per metric [& folds beating base on F1/AUC/Brier]."""
     s = ev.summarize(df, metrics)
     lines = []
     for m in models:

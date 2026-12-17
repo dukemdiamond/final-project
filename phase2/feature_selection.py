@@ -98,17 +98,6 @@ def with_shadow(fit, q=100, log=None):
     return fit_sel
 
 
-def fixed_k(fit, k):
-    """Top k features with a fixed k, ranking still done on the training data."""
-    def fit_k(X, y):
-        X = np.asarray(X)
-        order, _ = rank_features(X, y)
-        cols = order[:k]
-        pred = fit(X[:, cols], y)
-        return lambda Z: pred(np.asarray(Z)[:, cols])
-    return fit_k
-
-
 def k_curve(fit, X, y, folds, ks=K_GRID, name="model"):
     """Test AUC for each fixed k on each outer fold (no threshold needed)."""
     X = np.asarray(X)
