@@ -121,16 +121,19 @@ def scores(y, p, t):
     }
 
 
-def cross_validate(fit, X, y, folds, name="model", tune_threshold=True):
+def cross_validate(fit, X, y, folds, name="model", tune_threshold=True, probs=None):
     """
     Run fit on every outer fold. Returns one row of scores per fold.
     fit gets numpy arrays and returns a predict_proba function.
+    If probs is a list, (fold, test rows, test probabilities) get appended to it.
     """
     X = np.asarray(X)
     rows = []
     for i, (tr, te) in enumerate(folds):
         pred = fit(X[tr], y[tr])
         p = pred(X[te])
+        if probs is not None:
+            probs.append((i, te, p))
         if tune_threshold:
             t = best_threshold(y[tr], inner_oof(fit, X[tr], y[tr]))
         else:
