@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\title{CS 4100 Final Project, Phase 2:\\Feature Selection and Bayes Net Structure Learning\\for Predicting At-Risk Students}
+\author{Duke Diamond}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+
+The project is predicting which students are at risk of failing a secondary school math course ($G3 < 10$) from demographic, family and school attributes. In phase 1 I fixed the preprocessing and the gradient boosting (GB) pipeline and wrote a random forest (RF) from scratch, and both were checked by the autograder on the mini dataset (18/18 tests). Phase 2 takes those models to the full dataset and adds two scope items on top of them:
+\begin{center}
+\begin{tabular}{llc}
+\toprule
+Scope item & Where & Points \\
+\midrule
+S1: Reduced dimensionality via feature selection & Section 4 & 1 \\
+S2: Learning Bayes net structure (AIMA 20.2.7) & Section 5 & 5 \\
+\midrule
+Total (3 required for one person) & & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+For S1 I rank the 56 features by the scratch random forest's Gini importance and keep only the useful ones, either the top $k$ with $k$ picked by inner cross validation or the features that beat randomly shuffled copies of themselves. For S2 I learn a Bayes net over all 30 attributes plus \texttt{at\_risk} by hill climbing on the BIC score, fit its CPTs by counting, and use exact inference over the Markov blanket of \texttt{at\_risk} to get a probability for every student. Both are used on top of the phase 1 models rather than in place of them.
+\\ \\
+The short version of the results:
+\begin{itemize}
+  \item Feature selection helps the models that can't ignore useless features on their own. Logistic regression on the shadow-selected features went from AUC $0.671$ to $0.691$ (better in 10 of 15 folds) and Brier $0.209$ to $0.195$ (11 of 15). GB's Brier went from $0.223$ to $0.208$ (10 of 15) while keeping the same AUC. The random forest didn't gain anything, which makes sense since it already picks random feature subsets at each split.
+  \item The learned Bayes net is the best calibrated single model (Brier $0.198$, vs $0.205$ for the RF and $0.231$ for a naive Bayes structure). Its Markov blanket is almost always just \texttt{failures} and \texttt{absences}. Adding it to the phase 1 RF + GB average raised AUC from $0.679$ to $0.692$ (12 of 15 folds) and lowered Brier from $0.204$ to $0.197$ (13 of 15).
+  \item Using both together (RF + GB on selected features + BN) gave the best AUC ($0.698$) and Brier ($0.192$) of anything I tried, with a lower Brier than the phase 1 RF in all 15 folds.
+  \item F1 barely moved for any of this. Predicting every student at risk already gets F1 $= 0.495$, and the best models only get to about $0.53$, so most of the improvement is in how good the probabilities are, not in the yes/no decisions.
+\end{itemize}
+
+\noindent The code is in \texttt{phase2/}. \texttt{evaluate.py} has the shared CV protocol, \texttt{feature\_selection.py} is S1, \texttt{bayes\_net.py} is S2, and \texttt{run\_all.py} rebuilds every table and figure in this report in about 15 minutes. The phase 1 code in \texttt{student\_project/} is unchanged and phase 2 imports from it.
+
+
+\section{Data and evaluation protocol}
+
+Everything in phase 2 uses the full math course dataset \cite{cortez2008} (\texttt{datasets/student-mat.csv}), which has 395 students and 30 attributes. A student is at risk when the final grade $G3 < 10$, which is 130 students or 32.9\%. I dropped $G1$, $G2$ and $G3$ from the inputs the same way phase 1 does, because the period grades basically give the answer away and the point is to flag students before those grades exist. The phase 1 \texttt{preprocess\_data} one-hot encodes the categorical columns and min-max scales everything, which gives 56 numeric features. None of that looks at the label, so it is applied once to all rows.
+\\ \\
+With only 395 rows a single train/test split is really noisy, so every number in this report is from repeated stratified 5-fold cross validation, with 3 repeats and seed 42, which is 15 train/test folds. This is the empirical loss on held-out data idea from the model selection lecture, and anything that gets tuned (the decision threshold, the number of features $k$, the BIC penalty) is tuned inside the training fold only, so the test fold is only ever used for scoring. The decision threshold matters a lot here because only a third of students are at risk, so for each model I pick the threshold that maximizes F1 on 3-fold out-of-fold predictions made on the training fold, and then apply it to the test fold.
+\\ \\
+I report four metrics, as mean (standard deviation) over the 15 folds:
+\begin{itemize}
+  \item F1 for the at-risk class, with the tuned threshold.
+  \item ROC-AUC, which doesn't depend on a threshold and is the cleanest way to compare rankings.
+  \item The Brier score $\frac{1}{n}\sum_i (p_i - y_i)^2$ \cite{brier1950}, where lower is better and checks whether the probabilities themselves are any good.
+  \item Accuracy with the tuned threshold.
+\end{itemize}
+Since the folds are shared across models, I also count in how many of the 15 folds a model beats its baseline. That count is what I use as evidence of a positive effect, because a difference in means of $0.01$ with a standard deviation of $0.04$ doesn't mean much on its own. Everything is produced by \texttt{python -m phase2.run\_all}, which writes the tables, figures and a \texttt{summary.json} into \texttt{results/}.
+
+\section{Phase 1 models on the full data}
+
+Table \ref{tab:phase1} is the starting point. The GB model is scikit-learn's gradient boosting \cite{friedman2001} with default settings. I also added logistic regression (LR) from scikit-learn \cite{sklearn} as a reference, since it is the simplest reasonable model, and a dummy model that predicts the base rate for everyone.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Model & F1 & AUC & Brier & Accuracy \\
+\midrule
+Dummy (base rate) & 0.495 (0.000) & 0.500 (0.000) & 0.221 (0.000) & 0.329 (0.000) \\
+Logistic regression & 0.530 (0.033) & 0.671 (0.049) & 0.209 (0.018) & 0.513 (0.062) \\
+GB, threshold 0.5 & 0.430 (0.071) & 0.656 (0.065) & 0.223 (0.026) & 0.682 (0.047) \\
+GB, tuned threshold & 0.512 (0.043) & 0.656 (0.065) & 0.223 (0.026) & 0.458 (0.101) \\
+RF, threshold 0.5 & 0.282 (0.091) & 0.689 (0.044) & 0.205 (0.012) & 0.700 (0.028) \\
+RF, tuned threshold & 0.534 (0.034) & 0.689 (0.044) & 0.205 (0.012) & 0.581 (0.077) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 1 models on the full dataset, mean (sd) over 15 folds. The RF is the scratch one with 50 trees of depth 6 and $\sqrt{d}$ features per split.}
+\label{tab:phase1}
+\end{table}
+
+\noindent Two things stood out to me here. First, the threshold matters more than the model. At $0.5$ the RF only flags a few students and gets F1 $0.282$, and moving the threshold (to about $0.2$ on average, picked inside the training fold) gets it to $0.534$. Accuracy goes down when you do that, but accuracy is the wrong thing to look at when two thirds of the students are fine, since the ``nobody is at risk'' rule already gets $67\%$. Second, the dummy that flags everyone gets F1 $0.495$, so F1 on this problem lives in a narrow band, and AUC and Brier end up being better at telling the models apart. The scratch RF is the best phase 1 model on every metric, and GB is the worst calibrated (its Brier is no better than the dummy's), which is a big part of why the later sections help GB more than RF.
+
+\section{S1: Feature selection (1 point)}
+
+\subsection*{What it is and why it fits here}
+Feature selection means training on a subset of the inputs instead of all of them. With 395 students and 56 features (after one-hot encoding), a lot of the features are probably noise for this question, like \texttt{Fjob\_health} or \texttt{reason\_other}, and every noise feature is another way for a model to fit the training fold by accident. This is the same tradeoff as the model selection lecture, where a more complex hypothesis can have lower training loss and still do worse on held-out data, except here the complexity knob is the number of inputs \cite{guyon2003}.
+\\ \\
+I used the scratch random forest's mean decrease in Gini impurity to rank the features, since that model is already built and it's the same impurity idea the trees split on. When a node with $n_s$ samples splits on feature $f$, the drop in impurity is
+\[
+\Delta G_s = G(s) - \frac{n_L}{n_s} G(L) - \frac{n_R}{n_s} G(R), \qquad G(s) = 1 - p_s^2 - (1-p_s)^2,
+\]
+and the importance of $f$ in one tree is $\sum_{s \text{ splits on } f} n_s \Delta G_s$, normalized so the tree's importances add to 1. The forest's importance is the average over trees \cite{breiman2001}. I ranked with a 100-tree forest of depth 6 trained only on the training fold.
+
+\subsection*{How I applied it}
+I tried two rules for deciding how many features to keep. Both run inside the training fold, and the kept features are then used to fit the unchanged phase 1 model.
+\begin{itemize}
+  \item Top-$k$: keep the $k$ highest ranked features, with $k \in \{5, 8, 10, 15, 20, 25, 30, 40, 56\}$ picked by 3-fold inner CV on AUC. The ranking is redone inside each inner fold so the inner validation rows never influence it. This was my original plan.
+  \item Shadow features: make a shuffled copy of every feature (so it has the same distribution but no link to the label), fit the forest on the real and shuffled features together, and keep a real feature if its importance beats the shuffled ones. I did this 3 times and kept features that won at least 2 of them. ``Beats the shuffled ones'' means beating either the 90th percentile of the shadow importances (q90) or the largest one (max), which is the idea behind the Boruta method \cite{kursa2010}. The nice part of this rule is that there is no $k$ to tune, since the shuffled columns tell you how much importance pure noise gets.
+\end{itemize}
+I tried the shadow rule after the top-$k$ results came back, because the $k$ picked by inner CV jumped around a lot (anywhere from 5 to 56 for both RF and GB), which means 3-fold inner CV on about 316 rows was too noisy to pick $k$ reliably.
+
+\subsection*{Results}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+Model & Features & F1 & AUC & Brier & Accuracy & Wins F1/AUC/Brier \\
+\midrule
+RF & all 56 & 0.534 (0.034) & 0.689 (0.044) & 0.205 (0.012) & 0.581 (0.077) & -- \\
+ & top-$k$ & 0.535 (0.029) & 0.687 (0.037) & 0.207 (0.013) & 0.624 (0.080) & 9/9/8 \\
+ & shadow q90 & 0.524 (0.059) & 0.689 (0.042) & 0.211 (0.013) & 0.631 (0.071) & 6/8/5 \\
+ & shadow max & 0.513 (0.061) & 0.680 (0.054) & 0.222 (0.024) & 0.633 (0.084) & 3/6/2 \\
+\midrule
+GB & all 56 & 0.512 (0.043) & 0.656 (0.065) & 0.223 (0.026) & 0.458 (0.101) & -- \\
+ & top-$k$ & 0.495 (0.061) & 0.640 (0.064) & 0.218 (0.028) & 0.506 (0.116) & 7/6/12 \\
+ & shadow q90 & 0.491 (0.036) & 0.634 (0.057) & 0.218 (0.021) & 0.474 (0.146) & 5/6/8 \\
+ & shadow max & 0.505 (0.052) & 0.657 (0.052) & 0.208 (0.019) & 0.550 (0.130) & 7/7/10 \\
+\midrule
+LR & all 56 & 0.530 (0.033) & 0.671 (0.049) & 0.209 (0.018) & 0.513 (0.062) & -- \\
+ & top-$k$ & 0.506 (0.050) & 0.667 (0.036) & 0.201 (0.010) & 0.544 (0.105) & 6/6/9 \\
+ & shadow q90 & 0.531 (0.058) & 0.691 (0.042) & 0.195 (0.010) & 0.600 (0.079) & 9/10/11 \\
+ & shadow max & 0.509 (0.054) & 0.674 (0.062) & 0.196 (0.011) & 0.574 (0.105) & 5/8/11 \\
+\bottomrule
+\end{tabular}
+\caption{Each model on all 56 features vs on selected features. The last column is how many of the 15 folds the selected version beats the all-56 version on F1, AUC and Brier (lower Brier counts as a win).}
+\label{tab:s1}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{../results/figures/importance.pdf}
+\includegraphics[width=0.48\textwidth]{../results/figures/k_curve.pdf}
+\caption{Left: the 15 most important features, averaged over the 15 training folds (error bars are the sd across folds). Right: test AUC when keeping a fixed top $k$, averaged over the same 15 folds.}
+\label{fig:s1}
+\end{figure}
+
+\medskip
+\noindent The ranking itself was really stable. \texttt{failures} is first in every fold, then \texttt{absences}, \texttt{goout} and \texttt{age} (Figure \ref{fig:s1}), and the shadow max rule kept only 2 to 4 features each time: \texttt{failures} and \texttt{absences} in all 15 folds, \texttt{goout} in 12 and \texttt{age} in 9. The q90 rule kept 4 to 10, and on top of those four it mostly added \texttt{Fedu}, \texttt{Medu}, \texttt{freetime} and \texttt{health}. So the model only needs about 3 to 7 of the 56 columns.
+\\ \\
+Whether that helps depends a lot on the model:
+\begin{itemize}
+  \item Logistic regression gained the most. With the q90 features its AUC went from $0.671$ to $0.691$ (better in 10 of 15 folds), its Brier from $0.209$ to $0.195$ (11 of 15), and accuracy from $0.513$ to $0.600$, without losing F1. LR gives every feature a weight, so 50 noise columns each add a little bit of overfitting, and taking them away is a straight win.
+  \item GB with the shadow max features kept the same AUC ($0.657$ vs $0.656$) but its Brier dropped from $0.223$ to $0.208$ (better in 10 of 15 folds) and accuracy went from $0.458$ to $0.550$. The top-$k$ rule also lowered GB's Brier in 12 of 15 folds. GB with 100 stages on 316 rows was overconfident, and with fewer features there is less for later stages to fit noise with.
+  \item The random forest didn't get better under any rule. Top-$k$ is basically a tie (9 of 15 on AUC), and the strict shadow rule made it worse. A random forest already does its own kind of feature selection, since each split only considers $\sqrt{56} \approx 7$ random features and picks the best, so noise features rarely get used. When I cut the input down to 3 features, every split only sees $\sqrt{3} \approx 1$ feature and the trees lose the diversity that makes the forest work, which is the same reason random forests beat plain bagging from the ensemble lecture.
+\end{itemize}
+The fixed-$k$ curve in Figure \ref{fig:s1} agrees with this. LR is best at $k = 5$ ($0.686$ vs $0.671$ at $k = 56$), the RF is flat and noisy between $0.680$ and $0.700$, and GB is the one model that likes more features (it climbs from $0.615$ at $k = 10$ to $0.660$ at $k = 56$). One thing I noticed in that curve is that the RF at $k = 56$ scores $0.683$, while the same RF on the same 56 features scores $0.689$ in Table \ref{tab:s1}. The only difference is the column order, which changes which random features each split sees. So a $0.006$ change in AUC from the RF can happen by pure chance, which is why I count fold wins instead of trusting small differences in the mean.
+\\ \\
+Selection also costs time. For the 15 folds (including the inner fits for the threshold), the plain RF took 5 seconds, the shadow rule about 41 seconds and top-$k$ about 111 seconds, since top-$k$ refits the model for every $k$ in every inner fold. The shadow rule is cheaper and more stable, so it's the one I'd keep.
+\\ \\
+I should be honest that I tried several rules and the best one is different for LR (q90) and GB (max), so the single best row for each model is a bit optimistic. The pattern doesn't depend on that choice, though: every rule lowers the Brier score for GB and LR in at least 8 of 15 folds, and none of them help the RF. I also used the GB shadow max version in the combined model in Section 6, and picked it there because it was the only rule that didn't cost GB any AUC.
+\\ \\
+One more caveat is that Gini importance is known to favor features with many distinct values, because they have more thresholds to try \cite{strobl2007}. \texttt{absences} (34 distinct values) and \texttt{age} (8) rank high partly for that reason. The shadow rule helps a bit here, since a shuffled copy of \texttt{absences} has just as many thresholds as the real one, so the real feature only gets kept if it beats a noise column with the same advantage. \texttt{absences} beat its shadow in all 15 folds, so I think its rank is real.
+
+\section{S2: Learning Bayes net structure (5 points)}
+
+\subsection*{What it is}
+A Bayes net is a DAG with one node per variable and a CPT $P(X_i \mid \mathit{Parents}(X_i))$ at every node, and the full joint distribution is the product of the CPTs,
+\[
+P(x_1, \dots, x_n) = \prod_{i=1}^{n} P(x_i \mid \mathit{parents}(X_i)).
+\]
+In homework the structure was always given, but here it has to be learned from the data. AIMA 20.2.7 frames this as a search problem: the states are DAGs, the moves add, delete or reverse an edge, and the objective is a score that rewards fitting the data while penalizing complexity, since the graph with every edge always fits the training data best \cite{aima}. I used the BIC score \cite{schwarz1978}. For a graph $G$ with $N$ training rows, where node $i$ has $r_i$ values and $q_i$ parent configurations, and $N_{ijk}$ is the number of rows with $X_i = k$ and parent configuration $j$,
+\[
+\mathrm{BIC}(G) = \sum_{i}\sum_{j}\sum_{k} N_{ijk} \log \frac{N_{ijk}}{N_{ij}} \;-\; \frac{\log N}{2} \sum_i q_i (r_i - 1).
+\]
+The first term is the log-likelihood of the data at the maximum likelihood CPTs and the second is a penalty of $\frac{\log N}{2}$ per free parameter, so it's the same loss plus complexity idea from model selection. BIC splits into one term per node and its parents, so a move only changes one or two terms, and I cache every (node, parent set) score.
+
+\subsection*{How I implemented it}
+\begin{itemize}
+  \item Variables: all 30 raw attributes plus \texttt{at\_risk}, 31 nodes. The Bayes net needs discrete values, so categoricals become integer codes, the 1 to 5 and 0 to 4 ordinal attributes stay as they are, \texttt{failures} stays 0 to 3, \texttt{age} becomes 15, 16, 17, 18, 19+, and \texttt{absences} is binned into 0, 1--4, 5--10 and more than 10. The bins were picked before looking at the label.
+  \item Search: best-improvement hill climbing. At each step I score every legal add, delete and reverse move and take the best one, until no move raises BIC. A move is only legal if it keeps the graph acyclic (checked with a DFS for a path from the child back to the parent) and keeps every node at 2 parents or fewer. Hill climbing gets stuck in local maxima like it did in the local search lectures, so I used random restarts: one start from the empty graph plus 5 from random DAGs, keeping the best final score. One full search on 316 rows takes about 0.2 seconds.
+  \item Parameters: CPTs by counting with add-one (Laplace) smoothing, $\hat\theta_{ijk} = (N_{ijk} + 1)/(N_{ij} + r_i)$, so a combination that never shows up in a training fold doesn't get probability 0.
+  \item Inference: to predict, every variable except \texttt{at\_risk} ($T$) is observed, so exact inference is cheap. Every factor of the joint that doesn't mention $T$ is the same for $T = 0$ and $T = 1$ and cancels when you normalize, which leaves only $T$'s own CPT and its children's CPTs, the Markov blanket:
+  \[
+  P(T \mid \text{everything else}) \;\propto\; P(T \mid \mathit{parents}(T)) \prod_{C \in \mathit{children}(T)} P(c \mid \mathit{parents}(C)).
+  \]
+  I checked this against the full joint (multiplying all 31 CPTs for $T = 0$ and $T = 1$ and normalizing) and they matched to $10^{-15}$.
+\end{itemize}
+I compared against two fixed structures with the same discretization and CPT code. The empty graph just predicts the base rate. The naive Bayes structure has $T$ as the parent of every other variable, so every attribute is treated as independent given $T$ \cite{friedman1997}. I also tried treating the BIC penalty as a hyperparameter, multiplying the $\frac{\log N}{2}$ term by $c \in \{1, 0.5, 0.25\}$ and picking $c$ by inner 3-fold CV on log loss, since a smaller penalty lets more variables into the Markov blanket.
+
+\subsection*{Results}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & F1 & AUC & Brier & Accuracy & Wins vs RF \\
+\midrule
+Empty graph (base rate) & 0.495 (0.000) & 0.500 (0.000) & 0.221 (0.000) & 0.329 (0.000) & 2/0/2 \\
+Naive Bayes structure & 0.523 (0.041) & 0.675 (0.042) & 0.231 (0.020) & 0.501 (0.074) & 7/4/0 \\
+Learned BN (BIC) & 0.491 (0.043) & 0.660 (0.046) & 0.198 (0.013) & 0.513 (0.166) & 1/3/9 \\
+Learned BN (CV penalty) & 0.498 (0.047) & 0.666 (0.045) & 0.199 (0.013) & 0.520 (0.150) & 2/3/9 \\
+\midrule
+RF (phase 1) & 0.534 (0.034) & 0.689 (0.044) & 0.205 (0.012) & 0.581 (0.077) & -- \\
+RF + GB (phase 1) & 0.529 (0.039) & 0.679 (0.052) & 0.204 (0.016) & 0.542 (0.092) & 5/5/7 \\
+RF + GB + BN & 0.518 (0.037) & 0.692 (0.047) & 0.197 (0.012) & 0.557 (0.085) & 5/9/14 \\
+\bottomrule
+\end{tabular}
+\caption{Bayes nets and the ensemble with the phase 1 models. The ensembles average the predicted probabilities with equal weight. Wins are F1/AUC/Brier out of 15 folds against the phase 1 RF.}
+\label{tab:s2}
+\end{table}
+
+\medskip
+\noindent On its own, the learned net ranks students a little worse than the RF (AUC $0.660$ vs $0.689$), but its probabilities are the best of any single model (Brier $0.198$). It beats the naive Bayes structure on Brier in 14 of 15 folds, even though naive Bayes has the higher AUC. Naive Bayes is actually worse than the base rate on Brier ($0.231$ vs $0.221$), because it multiplies in evidence from all 30 variables as if they were independent given $T$. Variables like \texttt{Medu} and \texttt{Fedu} or \texttt{Dalc} and \texttt{Walc} carry mostly the same information, so naive Bayes counts it twice and becomes way too confident. You can see this in the reliability plot (Figure \ref{fig:reliability}): when naive Bayes says $0.9$, only about $58\%$ of those students are actually at risk, while the learned net's points sit close to the diagonal. The learned net avoids the double counting because BIC only keeps an edge into or out of $T$ if it pays for its parameters, and correlated variables get linked to each other instead of each getting linked to $T$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{../results/figures/reliability.pdf}
+\caption{Reliability plot over the test folds: predicted probability (binned) vs the fraction of those students who were actually at risk. A perfectly calibrated model sits on the dashed line.}
+\label{fig:reliability}
+\end{figure}
+
+\medskip
+\noindent The learned structure is in Figure \ref{fig:dag}. On all 395 rows, the Markov blanket of \texttt{at\_risk} is just \texttt{failures} and \texttt{absences}, with \texttt{failures} $\to$ \texttt{at\_risk} $\to$ \texttt{absences}. Across the 15 training folds the edge between \texttt{failures} and \texttt{at\_risk} shows up every time, the one with \texttt{absences} in 8 of 15, and the blanket is \{\texttt{failures}, \texttt{absences}\} 8 times, \{\texttt{failures}\} alone 5 times, and \texttt{failures} plus \texttt{schoolsup} or \texttt{higher} once each. Those are the same top features the random forest found in S1, from a completely different method. The rest of the graph makes sense to me too, and the strongest edges are stable across folds: \texttt{Medu}--\texttt{Fedu}, \texttt{Dalc}--\texttt{Walc}, \texttt{school}--\texttt{address}, \texttt{school}--\texttt{age}, \texttt{famsup}--\texttt{paid} and \texttt{sex}--\texttt{studytime} are in all 15 folds, and \texttt{address}--\texttt{traveltime} and \texttt{address}--\texttt{internet} in 14.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{../results/figures/dag_bic.pdf}
+\caption{The structure learned with BIC on all 395 rows (nodes with no edges are left out). \texttt{at\_risk} is red and its Markov blanket is orange.}
+\label{fig:dag}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, thick, node distance=1.1cm and 0.6cm,
+  v/.style={draw, rounded corners, font=\small\ttfamily, inner sep=3pt},
+  t/.style={v, fill=red!30}, mb/.style={v, fill=orange!30}]
+  \node[mb] (fail) {failures};
+  \node[mb, right=of fail] (sup) {schoolsup};
+  \node[t, below right=1cm and -0.3cm of fail] (T) {at\_risk};
+  \node[mb, below left=1cm and 0.1cm of T] (abs) {absences};
+  \node[mb, below right=1cm and 0.1cm of T] (hi) {higher};
+  \node[mb, left=of abs] (rom) {romantic};
+  \node[mb, right=of hi] (paid) {paid};
+  \draw[->] (fail) -- (T); \draw[->] (sup) -- (T);
+  \draw[->] (T) -- (abs); \draw[->] (T) -- (hi);
+  \draw[->] (rom) -- (abs); \draw[->] (paid) -- (hi);
+\end{tikzpicture}
+\caption{The Markov blanket of \texttt{at\_risk} when the BIC penalty is cut in half ($c = 0.5$), learned on all 395 rows.}
+\label{fig:half}
+
+\end{figure}
+
+\medskip
+\noindent One thing I had to be careful about is the edge directions. \texttt{at\_risk} $\to$ \texttt{absences} looks backwards, since missing school probably causes failing and not the other way around. BIC gives the same score to graphs that encode the same independencies (for example $A \to B$ and $B \to A$ on their own), so the direction of a lot of edges is just whichever one the search found first, and the graph shouldn't be read causally \cite{heckerman1995}. For prediction this doesn't matter, because the Markov blanket and $P(T \mid \text{rest})$ come out the same.
+\\ \\
+Cutting the penalty didn't help much. Inner CV picked $c = 1$ (plain BIC) in 11 of 15 folds and $c = 0.5$ in the other 4, and the CV-penalty net is basically the same as the BIC one (AUC $0.666$ vs $0.660$, Brier $0.199$ vs $0.198$). With $c = 0.5$ on all the data the blanket grows to six variables (Figure \ref{fig:half}), but those extra edges are weak, and on held-out log loss they mostly don't pay for themselves. So BIC's penalty seems about right for this amount of data.
+\\ \\
+The main way S2 adds to phase 1 is as part of an ensemble. Averaging the BN's probability with the phase 1 RF and GB raised AUC from $0.679$ to $0.692$ (better in 12 of 15 folds) and lowered Brier from $0.204$ to $0.197$ (13 of 15) compared to RF + GB alone, and the three-model average has a lower Brier than the RF by itself in 14 of 15 folds. I think it works because the BN makes different mistakes than the trees. It's a generative model that only looks at two or three variables and gives calibrated probabilities, while the trees use many features and are less calibrated (GB especially), so averaging pulls the trees' overconfident predictions toward something more reasonable. F1 didn't improve ($0.518$ vs $0.529$, 7 of 15), so like S1 the gain is in the probabilities and the ranking and not in the thresholded decisions.
+
+\section{Putting S1 and S2 together}
+
+Since S1 mostly helped GB's calibration and S2 helped as an ensemble member, the last thing I tried was both at once: the phase 1 RF, GB on the shadow max features, and the learned BN, averaged.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & F1 & AUC & Brier & Accuracy & Wins \\
+\midrule
+RF (phase 1) & 0.534 (0.034) & 0.689 (0.044) & 0.205 (0.012) & 0.581 (0.077) & 10/10/8 \\
+RF + GB (phase 1) & 0.529 (0.039) & 0.679 (0.052) & 0.204 (0.016) & 0.542 (0.092) & -- \\
+RF + GB + BN & 0.518 (0.037) & 0.692 (0.047) & 0.197 (0.012) & 0.557 (0.085) & 7/12/13 \\
+RF + GB(shadow) + BN & 0.526 (0.044) & 0.698 (0.041) & 0.192 (0.012) & 0.627 (0.089) & 10/9/11 \\
+\bottomrule
+\end{tabular}
+\caption{Everything together. GB(shadow) is GB on the shadow max features (S1) and BN is the learned Bayes net (S2). Wins are F1/AUC/Brier out of 15 folds against the phase 1 RF + GB average.}
+\label{tab:combined}
+\end{table}
+
+\noindent This has the best AUC ($0.698$) and the best Brier ($0.192$) of anything in the report, and its Brier is lower than the phase 1 RF's in all 15 folds and lower than RF + GB in 11. Against the S2 ensemble it's better on Brier in 10 of 15 folds, so feature selection still adds something on top of the Bayes net.
+
+\section{Limitations}
+
+\begin{itemize}
+  \item The dataset is small. 395 students, and the standard deviation of AUC across folds ($0.04$ to $0.06$) is bigger than most of the improvements. The fold win counts help, but the 15 folds come from 3 repeats of the same data, so they aren't independent, and 10 of 15 isn't strong evidence on its own.
+  \item I tried several variants (two shadow thresholds, top-$k$, three BIC penalties), and choosing among them after seeing the test folds makes the best numbers a little optimistic. I've tried to report every variant and not only the winners.
+  \item None of the methods really improved F1, which stays close to the $0.495$ you get by flagging everyone. Without the period grades, these attributes only predict failing so well, and \texttt{failures} (past failed classes) carries most of the signal.
+  \item The BN discretization is fixed and was picked by hand. Different absence bins could change which edges show up.
+\end{itemize}
+\section{Reflection}
+
+\subsection*{What was your favorite part of the project?}
+My favorite part was the Bayes net structure learning. In homework the structure was always given and I just had to read off independencies or compute something from the CPTs, so it was really cool to give the hill climber 31 variables and an empty graph and have it find edges like \texttt{Medu}--\texttt{Fedu}, \texttt{Dalc}--\texttt{Walc} and \texttt{address}--\texttt{traveltime} on its own, which are all things that make sense if you think about the students. It also found the same two important variables (\texttt{failures} and \texttt{absences}) that the random forest importance ranking found, from a totally different method, which made me trust both results more.
+\\ \\
+I also liked that a lot of earlier topics came back in it. The search over DAGs is just hill climbing with random restarts from the local search lectures, the BIC score is the loss plus complexity tradeoff from model selection, and checking my Markov blanket inference against the full joint was the same multiply and normalize from the full joint distribution lecture. Getting a difference of $10^{-15}$ on that check was a satisfying moment.
+
+\subsection*{What was your least favorite part of the project?}
+My least favorite part was feature selection. It's only worth 1 point and it seemed like it would be the easy one, but my first version (top-$k$ with $k$ picked by inner CV) basically did nothing for the random forest, and the $k$ it picked jumped between 5 and 56 from fold to fold. I spent more time figuring out why it wasn't working than I spent writing it, and the answer ended up being that 3-fold inner CV on about 316 rows is too noisy to pick $k$, and that a random forest already ignores most noise features. The shadow feature rule worked better, but it was frustrating to have a scope item where the result depends so much on which model you put it on.
+\\ \\
+It was also kind of deflating to see how close F1 stays to the ``everyone is at risk'' baseline. Most of my improvements show up in AUC and the Brier score, which I think are the more honest metrics here, but it took some getting used to that the number the project started with (F1) is the one that barely moves.
+
+\subsection*{On what topic from the course did your perspective change the most from before to after the project? Did your opinion of the usefulness of this topic go up or down after working with it within the context of the project?}
+Model selection and evaluation changed the most for me. Before, I thought of it as split the data, compare test scores and pick the best model. On this dataset the AUC changes by $0.04$ to $0.06$ between folds, and I found that just reordering the columns given to the random forest moved its AUC by $0.006$, which is about as big as some of the improvements I was trying to show. That made me realize that a single test split would basically let me tell any story I wanted, so I ended up using repeated CV, tuning everything (the threshold, $k$, the BIC penalty) only inside the training fold, and counting how many folds a change wins instead of just comparing means.
+\\ \\
+My opinion of its usefulness went way up. The threshold alone took the random forest from F1 $0.282$ to $0.534$, which is bigger than anything from the scope items, and it only works if the threshold is picked on training data. It also showed up inside the Bayes net, since BIC is the same idea of trading off fit against complexity, so I ended up seeing model selection as something that runs through the whole project and not just a step at the end.
+
+\subsection*{If you had more time, which scope item (or item from phase 1) that you implemented would you wish to improve the implementation of further and how might you try to do this?}
+I'd improve the Bayes net. Right now the discretization is fixed bins I picked by hand, every node is capped at 2 parents, and the score is BIC on the joint likelihood. BIC is trying to model all 31 variables well, but I only care about predicting \texttt{at\_risk}, so a lot of the structure it learns (like the parent education chain) doesn't help the prediction at all. I'd try scoring structures by the conditional likelihood of \texttt{at\_risk} given the rest, or a tree-augmented naive Bayes structure where \texttt{at\_risk} is connected to everything but the other variables can also have one parent, which would keep naive Bayes's AUC while fixing its double counting.
+\\ \\
+I'd also try learning the bins for \texttt{absences} and \texttt{age} instead of picking them, and trying a BDeu score instead of BIC to see if the Markov blanket changes. Lastly, I'd like to weight the ensemble instead of averaging with equal weights, since the BN is better calibrated and the RF ranks better.
+
+\subsection*{If you had more time, what new scope item/ techniques would you like to try to apply and why?}
+I'd want to try the hidden variable extension (learning Bayes net parameters with a hidden variable, AIMA 20.3.2). The learned graph has \texttt{at\_risk}, \texttt{absences}, \texttt{failures}, \texttt{goout}, \texttt{studytime} and \texttt{higher} scattered around, and I think a lot of those are really symptoms of one thing the dataset doesn't measure, something like how engaged the student is. Adding a hidden ``engagement'' node as a parent of those variables and learning its CPTs with EM would make the net smaller and might make it predict better, and it would be interesting to see which students it puts in the low engagement group.
+\\ \\
+I'd also like to try the RL allocation problem, since that turns the model into an actual decision about which students get help, and a calibrated probability like the one the Bayes net gives is exactly what you'd want there.
+
+\subsection*{Any recommendations to improve the project experience for future students? (optional)}
+I think it would help to tell students up front that predicting everyone at risk already gets F1 $\approx 0.495$ on the full data, and maybe to suggest AUC or the Brier score as the main metric for phase 2. With only 395 rows, it would also help to recommend repeated cross validation from the start, because I think a lot of ``improvements'' on a single split would disappear.
+
+\subsection*{Roughly how many hours did you spend on phase 1 and phase 2 of the project respectively? (optional)}
+I spent about XX hours on phase 1 and about XX hours on phase 2.
+
+\begin{thebibliography}{99}
+\bibitem{aima} S. Russell and P. Norvig. \newblock Artificial Intelligence: A Modern Approach, 4th edition. \newblock Pearson, 2021. (Sections 19.8 and 20.1 to 20.2.)
+\bibitem{cortez2008} P. Cortez and A. Silva. \newblock Using data mining to predict secondary school student performance. \newblock In Proceedings of the 5th Future Business Technology Conference (FUBUTEC 2008), pages 5--12, Porto, Portugal, 2008.
+\bibitem{breiman2001} L. Breiman. \newblock Random forests. \newblock Machine Learning, 45(1):5--32, 2001.
+\bibitem{friedman2001} J. H. Friedman. \newblock Greedy function approximation: a gradient boosting machine. \newblock Annals of Statistics, 29(5):1189--1232, 2001.
+\bibitem{guyon2003} I. Guyon and A. Elisseeff. \newblock An introduction to variable and feature selection. \newblock Journal of Machine Learning Research, 3:1157--1182, 2003.
+\bibitem{kursa2010} M. B. Kursa and W. R. Rudnicki. \newblock Feature selection with the Boruta package. \newblock Journal of Statistical Software, 36(11):1--13, 2010.
+\bibitem{strobl2007} C. Strobl, A.-L. Boulesteix, A. Zeileis and T. Hothorn. \newblock Bias in random forest variable importance measures: illustrations, sources and a solution. \newblock BMC Bioinformatics, 8:25, 2007.
+\bibitem{schwarz1978} G. Schwarz. \newblock Estimating the dimension of a model. \newblock Annals of Statistics, 6(2):461--464, 1978.
+\bibitem{heckerman1995} D. Heckerman, D. Geiger and D. M. Chickering. \newblock Learning Bayesian networks: the combination of knowledge and statistical data. \newblock Machine Learning, 20(3):197--243, 1995.
+\bibitem{friedman1997} N. Friedman, D. Geiger and M. Goldszmidt. \newblock Bayesian network classifiers. \newblock Machine Learning, 29:131--163, 1997.
+\bibitem{brier1950} G. W. Brier. \newblock Verification of forecasts expressed in terms of probability. \newblock Monthly Weather Review, 78(1):1--3, 1950.
+\bibitem{sklearn} F. Pedregosa et al. \newblock Scikit-learn: machine learning in Python. \newblock Journal of Machine Learning Research, 12:2825--2830, 2011.
+\end{thebibliography}
+
+
+\end{document}
