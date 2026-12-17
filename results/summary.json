@@ -1,0 +1,809 @@
+{
+  "n_rows": 395,
+  "at_risk_rate": 0.3291139240506329,
+  "n_features": 56,
+  "s1_k_picked": {
+    "gradient boosting shadow max": [
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4
+    ],
+    "gradient boosting shadow q90": [
+      10,
+      5,
+      10,
+      6,
+      7,
+      5,
+      6,
+      6,
+      9,
+      7,
+      8,
+      8,
+      7,
+      8,
+      4
+    ],
+    "gradient boosting top-k": [
+      5,
+      10,
+      8,
+      30,
+      30,
+      5,
+      56,
+      5,
+      30,
+      10,
+      56,
+      8,
+      30,
+      5,
+      56
+    ],
+    "logistic regression shadow max": [
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4
+    ],
+    "logistic regression shadow q90": [
+      10,
+      5,
+      10,
+      6,
+      7,
+      5,
+      6,
+      6,
+      9,
+      7,
+      8,
+      8,
+      7,
+      8,
+      4
+    ],
+    "logistic regression top-k": [
+      5,
+      8,
+      5,
+      5,
+      20,
+      5,
+      8,
+      15,
+      20,
+      10,
+      15,
+      5,
+      30,
+      5,
+      8
+    ],
+    "random forest shadow max": [
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      2,
+      4,
+      3,
+      3,
+      3,
+      4
+    ],
+    "random forest shadow q90": [
+      10,
+      5,
+      10,
+      6,
+      7,
+      5,
+      6,
+      6,
+      9,
+      7,
+      8,
+      8,
+      7,
+      8,
+      4
+    ],
+    "random forest top-k": [
+      5,
+      8,
+      25,
+      40,
+      20,
+      10,
+      56,
+      30,
+      30,
+      5,
+      25,
+      8,
+      25,
+      5,
+      10
+    ]
+  },
+  "s1_shadow_max_features": [
+    [
+      "failures",
+      15
+    ],
+    [
+      "absences",
+      15
+    ],
+    [
+      "goout",
+      12
+    ],
+    [
+      "age",
+      9
+    ]
+  ],
+  "s1_times": [
+    {
+      "model": "random forest",
+      "variant": "all 56",
+      "seconds": 5.391419887542725
+    },
+    {
+      "model": "random forest",
+      "variant": "top-k",
+      "seconds": 110.84711194038391
+    },
+    {
+      "model": "random forest",
+      "variant": "shadow q90",
+      "seconds": 42.00085210800171
+    },
+    {
+      "model": "random forest",
+      "variant": "shadow max",
+      "seconds": 41.00930094718933
+    },
+    {
+      "model": "gradient boosting",
+      "variant": "all 56",
+      "seconds": 4.506402969360352
+    },
+    {
+      "model": "gradient boosting",
+      "variant": "top-k",
+      "seconds": 82.0170350074768
+    },
+    {
+      "model": "gradient boosting",
+      "variant": "shadow q90",
+      "seconds": 42.224015951156616
+    },
+    {
+      "model": "gradient boosting",
+      "variant": "shadow max",
+      "seconds": 41.18497085571289
+    },
+    {
+      "model": "logistic regression",
+      "variant": "all 56",
+      "seconds": 1.9263880252838135
+    },
+    {
+      "model": "logistic regression",
+      "variant": "top-k",
+      "seconds": 35.16315579414368
+    },
+    {
+      "model": "logistic regression",
+      "variant": "shadow q90",
+      "seconds": 40.62594485282898
+    },
+    {
+      "model": "logistic regression",
+      "variant": "shadow max",
+      "seconds": 39.957759857177734
+    }
+  ],
+  "s1_top15": [
+    "failures",
+    "absences",
+    "goout",
+    "age",
+    "freetime",
+    "health",
+    "Medu",
+    "Walc",
+    "studytime",
+    "Fedu",
+    "famrel",
+    "Dalc",
+    "schoolsup_yes",
+    "traveltime",
+    "guardian_other"
+  ],
+  "s2_penalties": [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "s2_blankets": {
+    "BIC": [
+      [
+        "failures;absences",
+        8
+      ],
+      [
+        "failures",
+        5
+      ],
+      [
+        "failures;schoolsup",
+        1
+      ],
+      [
+        "failures;higher",
+        1
+      ]
+    ],
+    "CV penalty": [
+      [
+        "failures",
+        5
+      ],
+      [
+        "failures;absences",
+        5
+      ],
+      [
+        "failures;schoolsup;absences",
+        1
+      ],
+      [
+        "Pstatus;guardian;failures;goout;absences",
+        1
+      ],
+      [
+        "sex;failures;schoolsup;Walc;absences",
+        1
+      ],
+      [
+        "failures;higher",
+        1
+      ],
+      [
+        "failures;schoolsup;romantic;absences",
+        1
+      ]
+    ]
+  },
+  "s2_edges_per_fold": {
+    "BIC": 21.266666666666666,
+    "CV penalty": 25.466666666666665
+  },
+  "s2_edge_frequency": {
+    "BIC": {
+      "age - school": 1.0,
+      "address - school": 1.0,
+      "Fedu - Medu": 1.0,
+      "Medu - Mjob": 1.0,
+      "age - guardian": 1.0,
+      "sex - studytime": 1.0,
+      "famsup - paid": 1.0,
+      "Dalc - Walc": 1.0,
+      "at_risk - failures": 1.0,
+      "address - traveltime": 0.9333333333333333,
+      "higher - paid": 0.9333333333333333,
+      "address - internet": 0.9333333333333333,
+      "Walc - sex": 0.9333333333333333,
+      "school - schoolsup": 0.8,
+      "Pstatus - famsize": 0.6666666666666666,
+      "failures - higher": 0.6666666666666666,
+      "famsup - school": 0.6,
+      "absences - at_risk": 0.5333333333333333,
+      "freetime - sex": 0.4666666666666667,
+      "Mjob - internet": 0.4666666666666667,
+      "absences - romantic": 0.4666666666666667,
+      "internet - paid": 0.4,
+      "famsup - internet": 0.26666666666666666,
+      "famsize - sex": 0.26666666666666666,
+      "higher - sex": 0.26666666666666666,
+      "famsup - sex": 0.26666666666666666,
+      "activities - school": 0.26666666666666666,
+      "failures - guardian": 0.2,
+      "age - schoolsup": 0.2,
+      "paid - sex": 0.13333333333333333,
+      "famsize - famsup": 0.13333333333333333,
+      "schoolsup - sex": 0.13333333333333333,
+      "romantic - schoolsup": 0.13333333333333333,
+      "failures - paid": 0.13333333333333333,
+      "nursery - paid": 0.13333333333333333,
+      "guardian - nursery": 0.13333333333333333,
+      "higher - romantic": 0.06666666666666667,
+      "activities - sex": 0.06666666666666667,
+      "Dalc - sex": 0.06666666666666667,
+      "at_risk - schoolsup": 0.06666666666666667,
+      "Mjob - sex": 0.06666666666666667,
+      "Medu - nursery": 0.06666666666666667,
+      "activities - higher": 0.06666666666666667,
+      "Walc - goout": 0.06666666666666667,
+      "at_risk - higher": 0.06666666666666667,
+      "school - traveltime": 0.06666666666666667,
+      "address - reason": 0.06666666666666667,
+      "Pstatus - activities": 0.06666666666666667
+    },
+    "CV penalty": {
+      "age - school": 1.0,
+      "address - school": 1.0,
+      "Fedu - Medu": 1.0,
+      "Medu - Mjob": 1.0,
+      "age - guardian": 1.0,
+      "sex - studytime": 1.0,
+      "famsup - paid": 1.0,
+      "Dalc - Walc": 1.0,
+      "Walc - sex": 1.0,
+      "at_risk - failures": 1.0,
+      "address - traveltime": 0.9333333333333333,
+      "higher - paid": 0.9333333333333333,
+      "address - internet": 0.9333333333333333,
+      "famsup - school": 0.7333333333333333,
+      "Pstatus - famsize": 0.6,
+      "failures - higher": 0.6,
+      "absences - romantic": 0.6,
+      "absences - at_risk": 0.6,
+      "school - schoolsup": 0.5333333333333333,
+      "freetime - sex": 0.4666666666666667,
+      "Mjob - internet": 0.4666666666666667,
+      "age - schoolsup": 0.4666666666666667,
+      "famsup - internet": 0.4,
+      "famsup - sex": 0.3333333333333333,
+      "activities - school": 0.3333333333333333,
+      "internet - paid": 0.3333333333333333,
+      "Walc - goout": 0.3333333333333333,
+      "famsize - sex": 0.26666666666666666,
+      "Fedu - Fjob": 0.26666666666666666,
+      "school - traveltime": 0.26666666666666666,
+      "age - failures": 0.26666666666666666,
+      "paid - sex": 0.2,
+      "higher - romantic": 0.2,
+      "higher - sex": 0.2,
+      "failures - paid": 0.2,
+      "Pstatus - activities": 0.2,
+      "Pstatus - absences": 0.2,
+      "activities - higher": 0.2,
+      "Medu - nursery": 0.2,
+      "freetime - goout": 0.2,
+      "at_risk - schoolsup": 0.2,
+      "famsize - famsup": 0.13333333333333333,
+      "schoolsup - sex": 0.13333333333333333,
+      "romantic - schoolsup": 0.13333333333333333,
+      "nursery - paid": 0.13333333333333333,
+      "higher - studytime": 0.13333333333333333,
+      "paid - romantic": 0.13333333333333333,
+      "Walc - school": 0.13333333333333333,
+      "failures - guardian": 0.13333333333333333,
+      "Medu - Pstatus": 0.13333333333333333,
+      "reason - school": 0.13333333333333333,
+      "guardian - nursery": 0.13333333333333333,
+      "activities - sex": 0.06666666666666667,
+      "famsize - studytime": 0.06666666666666667,
+      "higher - reason": 0.06666666666666667,
+      "paid - school": 0.06666666666666667,
+      "activities - reason": 0.06666666666666667,
+      "famrel - paid": 0.06666666666666667,
+      "at_risk - goout": 0.06666666666666667,
+      "at_risk - guardian": 0.06666666666666667,
+      "at_risk - sex": 0.06666666666666667,
+      "address - famsize": 0.06666666666666667,
+      "famsize - higher": 0.06666666666666667,
+      "paid - reason": 0.06666666666666667,
+      "address - schoolsup": 0.06666666666666667,
+      "Fedu - higher": 0.06666666666666667,
+      "Walc - traveltime": 0.06666666666666667,
+      "Mjob - sex": 0.06666666666666667,
+      "at_risk - higher": 0.06666666666666667,
+      "absences - famsize": 0.06666666666666667,
+      "failures - romantic": 0.06666666666666667,
+      "address - reason": 0.06666666666666667
+    }
+  },
+  "s2_full_edges_bic": [
+    [
+      "age",
+      "school"
+    ],
+    [
+      "Walc",
+      "sex"
+    ],
+    [
+      "guardian",
+      "age"
+    ],
+    [
+      "school",
+      "address"
+    ],
+    [
+      "Pstatus",
+      "famsize"
+    ],
+    [
+      "Mjob",
+      "Medu"
+    ],
+    [
+      "Medu",
+      "Fedu"
+    ],
+    [
+      "internet",
+      "Mjob"
+    ],
+    [
+      "Fedu",
+      "Fjob"
+    ],
+    [
+      "failures",
+      "guardian"
+    ],
+    [
+      "address",
+      "traveltime"
+    ],
+    [
+      "sex",
+      "studytime"
+    ],
+    [
+      "school",
+      "schoolsup"
+    ],
+    [
+      "school",
+      "famsup"
+    ],
+    [
+      "famsup",
+      "paid"
+    ],
+    [
+      "paid",
+      "higher"
+    ],
+    [
+      "address",
+      "internet"
+    ],
+    [
+      "famsup",
+      "internet"
+    ],
+    [
+      "absences",
+      "romantic"
+    ],
+    [
+      "sex",
+      "freetime"
+    ],
+    [
+      "Walc",
+      "goout"
+    ],
+    [
+      "Dalc",
+      "Walc"
+    ],
+    [
+      "at_risk",
+      "absences"
+    ],
+    [
+      "failures",
+      "at_risk"
+    ]
+  ],
+  "s2_full_blanket_bic": [
+    "failures",
+    "absences"
+  ],
+  "s2_full_edges_half": [
+    [
+      "age",
+      "school"
+    ],
+    [
+      "famsup",
+      "sex"
+    ],
+    [
+      "higher",
+      "sex"
+    ],
+    [
+      "guardian",
+      "age"
+    ],
+    [
+      "school",
+      "address"
+    ],
+    [
+      "traveltime",
+      "address"
+    ],
+    [
+      "sex",
+      "famsize"
+    ],
+    [
+      "Pstatus",
+      "famsize"
+    ],
+    [
+      "absences",
+      "Pstatus"
+    ],
+    [
+      "Mjob",
+      "Medu"
+    ],
+    [
+      "Medu",
+      "Fedu"
+    ],
+    [
+      "internet",
+      "Mjob"
+    ],
+    [
+      "Fedu",
+      "Fjob"
+    ],
+    [
+      "school",
+      "reason"
+    ],
+    [
+      "address",
+      "reason"
+    ],
+    [
+      "failures",
+      "guardian"
+    ],
+    [
+      "school",
+      "traveltime"
+    ],
+    [
+      "sex",
+      "studytime"
+    ],
+    [
+      "paid",
+      "failures"
+    ],
+    [
+      "age",
+      "schoolsup"
+    ],
+    [
+      "school",
+      "famsup"
+    ],
+    [
+      "paid",
+      "famsup"
+    ],
+    [
+      "school",
+      "activities"
+    ],
+    [
+      "higher",
+      "activities"
+    ],
+    [
+      "Medu",
+      "nursery"
+    ],
+    [
+      "paid",
+      "higher"
+    ],
+    [
+      "at_risk",
+      "higher"
+    ],
+    [
+      "address",
+      "internet"
+    ],
+    [
+      "famsup",
+      "internet"
+    ],
+    [
+      "studytime",
+      "romantic"
+    ],
+    [
+      "goout",
+      "freetime"
+    ],
+    [
+      "Walc",
+      "goout"
+    ],
+    [
+      "Walc",
+      "Dalc"
+    ],
+    [
+      "school",
+      "Walc"
+    ],
+    [
+      "sex",
+      "Walc"
+    ],
+    [
+      "romantic",
+      "absences"
+    ],
+    [
+      "at_risk",
+      "absences"
+    ],
+    [
+      "failures",
+      "at_risk"
+    ],
+    [
+      "schoolsup",
+      "at_risk"
+    ]
+  ],
+  "s2_full_blanket_half": [
+    "failures",
+    "schoolsup",
+    "paid",
+    "higher",
+    "romantic",
+    "absences"
+  ],
+  "wins": {
+    "random forest (top-k) vs random forest (all 56)": {
+      "f1": 9,
+      "auc": 9,
+      "brier": 8
+    },
+    "random forest (shadow q90) vs random forest (all 56)": {
+      "f1": 6,
+      "auc": 8,
+      "brier": 5
+    },
+    "random forest (shadow max) vs random forest (all 56)": {
+      "f1": 3,
+      "auc": 6,
+      "brier": 2
+    },
+    "gradient boosting (top-k) vs gradient boosting (all 56)": {
+      "f1": 7,
+      "auc": 6,
+      "brier": 12
+    },
+    "gradient boosting (shadow q90) vs gradient boosting (all 56)": {
+      "f1": 5,
+      "auc": 6,
+      "brier": 8
+    },
+    "gradient boosting (shadow max) vs gradient boosting (all 56)": {
+      "f1": 7,
+      "auc": 7,
+      "brier": 10
+    },
+    "logistic regression (top-k) vs logistic regression (all 56)": {
+      "f1": 6,
+      "auc": 6,
+      "brier": 9
+    },
+    "logistic regression (shadow q90) vs logistic regression (all 56)": {
+      "f1": 9,
+      "auc": 10,
+      "brier": 11
+    },
+    "logistic regression (shadow max) vs logistic regression (all 56)": {
+      "f1": 5,
+      "auc": 8,
+      "brier": 11
+    },
+    "learned BN (BIC) vs naive Bayes structure": {
+      "f1": 7,
+      "auc": 6,
+      "brier": 14
+    },
+    "learned BN (CV penalty) vs naive Bayes structure": {
+      "f1": 8,
+      "auc": 6,
+      "brier": 14
+    },
+    "learned BN (CV penalty) vs random forest": {
+      "f1": 2,
+      "auc": 3,
+      "brier": 9
+    },
+    "RF + GB + BN vs RF + GB": {
+      "f1": 7,
+      "auc": 12,
+      "brier": 13
+    },
+    "RF + GB + BN vs random forest": {
+      "f1": 5,
+      "auc": 9,
+      "brier": 14
+    },
+    "RF + GB(shadow) + BN vs RF + GB": {
+      "f1": 10,
+      "auc": 9,
+      "brier": 11
+    },
+    "RF + GB(shadow) + BN vs RF + GB + BN": {
+      "f1": 7,
+      "auc": 8,
+      "brier": 10
+    },
+    "RF + GB(shadow) + BN vs random forest": {
+      "f1": 5,
+      "auc": 10,
+      "brier": 15
+    }
+  }
+}

@@ -1,0 +1,13 @@
+model,variant,seconds
+random forest,all 56,5.391419887542725
+random forest,top-k,110.84711194038391
+random forest,shadow q90,42.00085210800171
+random forest,shadow max,41.00930094718933
+gradient boosting,all 56,4.506402969360352
+gradient boosting,top-k,82.0170350074768
+gradient boosting,shadow q90,42.224015951156616
+gradient boosting,shadow max,41.18497085571289
+logistic regression,all 56,1.9263880252838135
+logistic regression,top-k,35.16315579414368
+logistic regression,shadow q90,40.62594485282898
+logistic regression,shadow max,39.957759857177734

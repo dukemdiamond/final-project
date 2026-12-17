@@ -1,0 +1,136 @@
+model,variant,fold,k,features
+random forest,top-k,0,5,failures;absences;age;goout;Medu
+random forest,top-k,1,8,failures;goout;absences;age;Walc;famrel;Medu;Fedu
+random forest,top-k,2,25,failures;absences;goout;age;freetime;Medu;health;studytime;Dalc;famrel;Fedu;Walc;traveltime;romantic_yes;Mjob_at_home;Fjob_services;sex_M;schoolsup_no;sex_F;schoolsup_yes;reason_reputation;guardian_other;romantic_no;famsup_no;Fjob_at_home
+random forest,top-k,3,40,failures;absences;goout;age;studytime;Medu;Fedu;freetime;famrel;Walc;health;schoolsup_yes;Dalc;guardian_other;schoolsup_no;traveltime;internet_yes;romantic_yes;romantic_no;reason_reputation;sex_F;Mjob_services;Mjob_at_home;famsup_yes;higher_yes;paid_no;Mjob_other;famsup_no;Fjob_other;paid_yes;sex_M;nursery_no;activities_yes;address_R;higher_no;activities_no;Fjob_services;famsize_LE3;nursery_yes;famsize_GT3
+random forest,top-k,4,20,failures;absences;goout;age;freetime;health;Medu;famrel;Walc;studytime;Fedu;romantic_no;schoolsup_yes;schoolsup_no;Dalc;traveltime;paid_no;sex_M;address_R;romantic_yes
+random forest,top-k,5,10,failures;absences;goout;Medu;Walc;age;studytime;freetime;Fedu;famrel
+random forest,top-k,6,56,failures;absences;goout;age;freetime;Walc;studytime;Fedu;Dalc;health;famrel;Medu;romantic_yes;Mjob_services;traveltime;guardian_other;famsup_no;address_U;schoolsup_yes;romantic_no;higher_no;higher_yes;sex_M;paid_yes;schoolsup_no;guardian_mother;address_R;Mjob_other;paid_no;Mjob_teacher;sex_F;Fjob_other;Mjob_at_home;famsup_yes;Fjob_services;reason_home;reason_course;guardian_father;reason_reputation;activities_no;school_MS;activities_yes;reason_other;famsize_GT3;nursery_no;Fjob_health;internet_yes;nursery_yes;Pstatus_A;internet_no;Mjob_health;famsize_LE3;Pstatus_T;school_GP;Fjob_teacher;Fjob_at_home
+random forest,top-k,7,30,failures;absences;goout;age;Medu;freetime;Fedu;Walc;health;studytime;schoolsup_yes;famrel;Dalc;schoolsup_no;higher_yes;reason_course;sex_M;Fjob_at_home;traveltime;sex_F;famsup_yes;Mjob_at_home;Fjob_other;activities_yes;Mjob_other;famsize_GT3;higher_no;famsize_LE3;Mjob_health;Pstatus_T
+random forest,top-k,8,30,failures;absences;age;goout;Dalc;Walc;Medu;health;freetime;studytime;Fedu;schoolsup_no;famrel;reason_course;higher_yes;sex_M;schoolsup_yes;traveltime;sex_F;reason_reputation;higher_no;famsup_yes;guardian_other;romantic_no;Fjob_other;paid_no;guardian_father;internet_no;activities_yes;paid_yes
+random forest,top-k,9,5,failures;absences;age;goout;studytime
+random forest,top-k,10,25,failures;absences;goout;age;health;Fedu;studytime;Walc;Medu;freetime;Dalc;famrel;guardian_other;schoolsup_yes;traveltime;paid_yes;activities_yes;reason_reputation;higher_yes;schoolsup_no;sex_M;romantic_no;sex_F;higher_no;reason_course
+random forest,top-k,11,8,failures;absences;goout;age;freetime;Walc;studytime;Dalc
+random forest,top-k,12,25,failures;absences;age;goout;health;studytime;Medu;Walc;famrel;freetime;Dalc;Fedu;schoolsup_yes;traveltime;romantic_yes;address_R;guardian_other;higher_no;schoolsup_no;romantic_no;sex_M;address_U;famsize_LE3;higher_yes;Mjob_at_home
+random forest,top-k,13,5,failures;absences;goout;studytime;freetime
+random forest,top-k,14,10,failures;absences;goout;age;health;Walc;freetime;Medu;Fedu;famrel
+random forest,shadow q90,0,10,age;Medu;Fedu;studytime;failures;freetime;goout;Walc;absences;schoolsup_yes
+random forest,shadow q90,1,5,age;Fedu;failures;goout;absences
+random forest,shadow q90,2,10,age;Medu;Fedu;studytime;failures;freetime;goout;Dalc;health;absences
+random forest,shadow q90,3,6,age;Fedu;studytime;failures;goout;absences
+random forest,shadow q90,4,7,age;Medu;studytime;failures;goout;health;absences
+random forest,shadow q90,5,5,age;failures;goout;health;absences
+random forest,shadow q90,6,6,age;Fedu;failures;freetime;goout;absences
+random forest,shadow q90,7,6,age;Medu;Fedu;failures;goout;absences
+random forest,shadow q90,8,9,age;Medu;failures;freetime;goout;Dalc;Walc;health;absences
+random forest,shadow q90,9,7,age;Fedu;failures;famrel;goout;Dalc;absences
+random forest,shadow q90,10,8,age;Fedu;studytime;failures;freetime;goout;health;absences
+random forest,shadow q90,11,8,age;Medu;Fedu;failures;freetime;goout;Dalc;absences
+random forest,shadow q90,12,7,age;Medu;Fedu;failures;goout;health;absences
+random forest,shadow q90,13,8,age;Medu;Fedu;failures;freetime;goout;health;absences
+random forest,shadow q90,14,4,age;failures;goout;absences
+random forest,shadow max,0,4,age;failures;goout;absences
+random forest,shadow max,1,4,age;failures;goout;absences
+random forest,shadow max,2,3,failures;goout;absences
+random forest,shadow max,3,3,failures;goout;absences
+random forest,shadow max,4,4,age;failures;goout;absences
+random forest,shadow max,5,3,failures;goout;absences
+random forest,shadow max,6,4,age;failures;goout;absences
+random forest,shadow max,7,4,age;failures;goout;absences
+random forest,shadow max,8,3,failures;goout;absences
+random forest,shadow max,9,2,failures;absences
+random forest,shadow max,10,4,age;failures;goout;absences
+random forest,shadow max,11,3,age;failures;absences
+random forest,shadow max,12,3,age;failures;absences
+random forest,shadow max,13,3,failures;goout;absences
+random forest,shadow max,14,4,age;failures;goout;absences
+gradient boosting,top-k,0,5,failures;absences;age;goout;Medu
+gradient boosting,top-k,1,10,failures;goout;absences;age;Walc;famrel;Medu;Fedu;freetime;health
+gradient boosting,top-k,2,8,failures;absences;goout;age;freetime;Medu;health;studytime
+gradient boosting,top-k,3,30,failures;absences;goout;age;studytime;Medu;Fedu;freetime;famrel;Walc;health;schoolsup_yes;Dalc;guardian_other;schoolsup_no;traveltime;internet_yes;romantic_yes;romantic_no;reason_reputation;sex_F;Mjob_services;Mjob_at_home;famsup_yes;higher_yes;paid_no;Mjob_other;famsup_no;Fjob_other;paid_yes
+gradient boosting,top-k,4,30,failures;absences;goout;age;freetime;health;Medu;famrel;Walc;studytime;Fedu;romantic_no;schoolsup_yes;schoolsup_no;Dalc;traveltime;paid_no;sex_M;address_R;romantic_yes;reason_home;higher_yes;Mjob_services;Fjob_other;Mjob_other;Mjob_at_home;sex_F;famsize_LE3;paid_yes;address_U
+gradient boosting,top-k,5,5,failures;absences;goout;Medu;Walc
+gradient boosting,top-k,6,56,failures;absences;goout;age;freetime;Walc;studytime;Fedu;Dalc;health;famrel;Medu;romantic_yes;Mjob_services;traveltime;guardian_other;famsup_no;address_U;schoolsup_yes;romantic_no;higher_no;higher_yes;sex_M;paid_yes;schoolsup_no;guardian_mother;address_R;Mjob_other;paid_no;Mjob_teacher;sex_F;Fjob_other;Mjob_at_home;famsup_yes;Fjob_services;reason_home;reason_course;guardian_father;reason_reputation;activities_no;school_MS;activities_yes;reason_other;famsize_GT3;nursery_no;Fjob_health;internet_yes;nursery_yes;Pstatus_A;internet_no;Mjob_health;famsize_LE3;Pstatus_T;school_GP;Fjob_teacher;Fjob_at_home
+gradient boosting,top-k,7,5,failures;absences;goout;age;Medu
+gradient boosting,top-k,8,30,failures;absences;age;goout;Dalc;Walc;Medu;health;freetime;studytime;Fedu;schoolsup_no;famrel;reason_course;higher_yes;sex_M;schoolsup_yes;traveltime;sex_F;reason_reputation;higher_no;famsup_yes;guardian_other;romantic_no;Fjob_other;paid_no;guardian_father;internet_no;activities_yes;paid_yes
+gradient boosting,top-k,9,10,failures;absences;age;goout;studytime;health;freetime;Fedu;famrel;Walc
+gradient boosting,top-k,10,56,failures;absences;goout;age;health;Fedu;studytime;Walc;Medu;freetime;Dalc;famrel;guardian_other;schoolsup_yes;traveltime;paid_yes;activities_yes;reason_reputation;higher_yes;schoolsup_no;sex_M;romantic_no;sex_F;higher_no;reason_course;famsup_no;famsup_yes;paid_no;Mjob_services;romantic_yes;guardian_father;internet_yes;address_U;guardian_mother;nursery_yes;nursery_no;famsize_GT3;Fjob_at_home;Fjob_other;activities_no;Mjob_other;Mjob_at_home;reason_home;Fjob_services;address_R;Pstatus_A;school_GP;Pstatus_T;internet_no;Mjob_teacher;Mjob_health;famsize_LE3;school_MS;reason_other;Fjob_teacher;Fjob_health
+gradient boosting,top-k,11,8,failures;absences;goout;age;freetime;Walc;studytime;Dalc
+gradient boosting,top-k,12,30,failures;absences;age;goout;health;studytime;Medu;Walc;famrel;freetime;Dalc;Fedu;schoolsup_yes;traveltime;romantic_yes;address_R;guardian_other;higher_no;schoolsup_no;romantic_no;sex_M;address_U;famsize_LE3;higher_yes;Mjob_at_home;Mjob_other;internet_yes;guardian_mother;internet_no;Fjob_services
+gradient boosting,top-k,13,5,failures;absences;goout;studytime;freetime
+gradient boosting,top-k,14,56,failures;absences;goout;age;health;Walc;freetime;Medu;Fedu;famrel;Dalc;studytime;guardian_other;traveltime;Mjob_at_home;Mjob_services;internet_no;romantic_yes;nursery_no;schoolsup_yes;activities_yes;schoolsup_no;higher_yes;famsize_LE3;higher_no;paid_yes;romantic_no;internet_yes;guardian_father;sex_F;Fjob_other;address_U;address_R;guardian_mother;Mjob_other;sex_M;Fjob_services;Fjob_at_home;reason_reputation;activities_no;famsup_no;reason_home;Mjob_teacher;paid_no;reason_course;school_MS;nursery_yes;Pstatus_A;Fjob_health;reason_other;famsup_yes;school_GP;Fjob_teacher;famsize_GT3;Mjob_health;Pstatus_T
+gradient boosting,shadow q90,0,10,age;Medu;Fedu;studytime;failures;freetime;goout;Walc;absences;schoolsup_yes
+gradient boosting,shadow q90,1,5,age;Fedu;failures;goout;absences
+gradient boosting,shadow q90,2,10,age;Medu;Fedu;studytime;failures;freetime;goout;Dalc;health;absences
+gradient boosting,shadow q90,3,6,age;Fedu;studytime;failures;goout;absences
+gradient boosting,shadow q90,4,7,age;Medu;studytime;failures;goout;health;absences
+gradient boosting,shadow q90,5,5,age;failures;goout;health;absences
+gradient boosting,shadow q90,6,6,age;Fedu;failures;freetime;goout;absences
+gradient boosting,shadow q90,7,6,age;Medu;Fedu;failures;goout;absences
+gradient boosting,shadow q90,8,9,age;Medu;failures;freetime;goout;Dalc;Walc;health;absences
+gradient boosting,shadow q90,9,7,age;Fedu;failures;famrel;goout;Dalc;absences
+gradient boosting,shadow q90,10,8,age;Fedu;studytime;failures;freetime;goout;health;absences
+gradient boosting,shadow q90,11,8,age;Medu;Fedu;failures;freetime;goout;Dalc;absences
+gradient boosting,shadow q90,12,7,age;Medu;Fedu;failures;goout;health;absences
+gradient boosting,shadow q90,13,8,age;Medu;Fedu;failures;freetime;goout;health;absences
+gradient boosting,shadow q90,14,4,age;failures;goout;absences
+gradient boosting,shadow max,0,4,age;failures;goout;absences
+gradient boosting,shadow max,1,4,age;failures;goout;absences
+gradient boosting,shadow max,2,3,failures;goout;absences
+gradient boosting,shadow max,3,3,failures;goout;absences
+gradient boosting,shadow max,4,4,age;failures;goout;absences
+gradient boosting,shadow max,5,3,failures;goout;absences
+gradient boosting,shadow max,6,4,age;failures;goout;absences
+gradient boosting,shadow max,7,4,age;failures;goout;absences
+gradient boosting,shadow max,8,3,failures;goout;absences
+gradient boosting,shadow max,9,2,failures;absences
+gradient boosting,shadow max,10,4,age;failures;goout;absences
+gradient boosting,shadow max,11,3,age;failures;absences
+gradient boosting,shadow max,12,3,age;failures;absences
+gradient boosting,shadow max,13,3,failures;goout;absences
+gradient boosting,shadow max,14,4,age;failures;goout;absences
+logistic regression,top-k,0,5,failures;absences;age;goout;Medu
+logistic regression,top-k,1,8,failures;goout;absences;age;Walc;famrel;Medu;Fedu
+logistic regression,top-k,2,5,failures;absences;goout;age;freetime
+logistic regression,top-k,3,5,failures;absences;goout;age;studytime
+logistic regression,top-k,4,20,failures;absences;goout;age;freetime;health;Medu;famrel;Walc;studytime;Fedu;romantic_no;schoolsup_yes;schoolsup_no;Dalc;traveltime;paid_no;sex_M;address_R;romantic_yes
+logistic regression,top-k,5,5,failures;absences;goout;Medu;Walc
+logistic regression,top-k,6,8,failures;absences;goout;age;freetime;Walc;studytime;Fedu
+logistic regression,top-k,7,15,failures;absences;goout;age;Medu;freetime;Fedu;Walc;health;studytime;schoolsup_yes;famrel;Dalc;schoolsup_no;higher_yes
+logistic regression,top-k,8,20,failures;absences;age;goout;Dalc;Walc;Medu;health;freetime;studytime;Fedu;schoolsup_no;famrel;reason_course;higher_yes;sex_M;schoolsup_yes;traveltime;sex_F;reason_reputation
+logistic regression,top-k,9,10,failures;absences;age;goout;studytime;health;freetime;Fedu;famrel;Walc
+logistic regression,top-k,10,15,failures;absences;goout;age;health;Fedu;studytime;Walc;Medu;freetime;Dalc;famrel;guardian_other;schoolsup_yes;traveltime
+logistic regression,top-k,11,5,failures;absences;goout;age;freetime
+logistic regression,top-k,12,30,failures;absences;age;goout;health;studytime;Medu;Walc;famrel;freetime;Dalc;Fedu;schoolsup_yes;traveltime;romantic_yes;address_R;guardian_other;higher_no;schoolsup_no;romantic_no;sex_M;address_U;famsize_LE3;higher_yes;Mjob_at_home;Mjob_other;internet_yes;guardian_mother;internet_no;Fjob_services
+logistic regression,top-k,13,5,failures;absences;goout;studytime;freetime
+logistic regression,top-k,14,8,failures;absences;goout;age;health;Walc;freetime;Medu
+logistic regression,shadow q90,0,10,age;Medu;Fedu;studytime;failures;freetime;goout;Walc;absences;schoolsup_yes
+logistic regression,shadow q90,1,5,age;Fedu;failures;goout;absences
+logistic regression,shadow q90,2,10,age;Medu;Fedu;studytime;failures;freetime;goout;Dalc;health;absences
+logistic regression,shadow q90,3,6,age;Fedu;studytime;failures;goout;absences
+logistic regression,shadow q90,4,7,age;Medu;studytime;failures;goout;health;absences
+logistic regression,shadow q90,5,5,age;failures;goout;health;absences
+logistic regression,shadow q90,6,6,age;Fedu;failures;freetime;goout;absences
+logistic regression,shadow q90,7,6,age;Medu;Fedu;failures;goout;absences
+logistic regression,shadow q90,8,9,age;Medu;failures;freetime;goout;Dalc;Walc;health;absences
+logistic regression,shadow q90,9,7,age;Fedu;failures;famrel;goout;Dalc;absences
+logistic regression,shadow q90,10,8,age;Fedu;studytime;failures;freetime;goout;health;absences
+logistic regression,shadow q90,11,8,age;Medu;Fedu;failures;freetime;goout;Dalc;absences
+logistic regression,shadow q90,12,7,age;Medu;Fedu;failures;goout;health;absences
+logistic regression,shadow q90,13,8,age;Medu;Fedu;failures;freetime;goout;health;absences
+logistic regression,shadow q90,14,4,age;failures;goout;absences
+logistic regression,shadow max,0,4,age;failures;goout;absences
+logistic regression,shadow max,1,4,age;failures;goout;absences
+logistic regression,shadow max,2,3,failures;goout;absences
+logistic regression,shadow max,3,3,failures;goout;absences
+logistic regression,shadow max,4,4,age;failures;goout;absences
+logistic regression,shadow max,5,3,failures;goout;absences
+logistic regression,shadow max,6,4,age;failures;goout;absences
+logistic regression,shadow max,7,4,age;failures;goout;absences
+logistic regression,shadow max,8,3,failures;goout;absences
+logistic regression,shadow max,9,2,failures;absences
+logistic regression,shadow max,10,4,age;failures;goout;absences
+logistic regression,shadow max,11,3,age;failures;absences
+logistic regression,shadow max,12,3,age;failures;absences
+logistic regression,shadow max,13,3,failures;goout;absences
+logistic regression,shadow max,14,4,age;failures;goout;absences
