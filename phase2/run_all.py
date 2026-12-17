@@ -117,16 +117,20 @@ def plot_dag(bn, names, path, T):
         for j, i in enumerate(nodes):
             pos[i] = (j - (len(nodes) - 1) / 2, -d)
     mb = set(bn.markov_blanket(T)) | {T}
-    fig, ax = plt.subplots(figsize=(9, 1.3 * (len(layers) + 1)))
+    fig, ax = plt.subplots(figsize=(7.5, 0.75 * (len(layers) + 1)))
+    boxes = {}
+    for i in used:
+        color = "#C44E52" if i == T else ("#F2B880" if i in mb else "#DDE6F0")
+        boxes[i] = ax.text(*pos[i], names[i], ha="center", va="center", fontsize=10,
+                           bbox=dict(boxstyle="round", fc=color, ec="0.3"))
+    # clip each arrow to the two boxes so the arrowhead stays visible
     for v in used:
         for u in bn.parents[v]:
             ax.annotate("", xy=pos[v], xytext=pos[u],
                         arrowprops=dict(arrowstyle="-|>", color="0.35", lw=1,
-                                        shrinkA=14, shrinkB=14))
-    for i in used:
-        color = "#C44E52" if i == T else ("#F2B880" if i in mb else "#DDE6F0")
-        ax.text(*pos[i], names[i], ha="center", va="center", fontsize=8,
-                bbox=dict(boxstyle="round", fc=color, ec="0.3"))
+                                        patchA=boxes[u].get_bbox_patch(),
+                                        patchB=boxes[v].get_bbox_patch(),
+                                        shrinkA=1, shrinkB=1))
     xs = [p[0] for p in pos.values()]
     ax.set_xlim(min(xs) - 1, max(xs) + 1)
     ax.set_ylim(-max(layers) - 0.6, 0.6)
